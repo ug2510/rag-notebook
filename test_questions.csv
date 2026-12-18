@@ -1,0 +1,11 @@
+question,expected_doc
+How do I get my money back?,refund_policy.txt
+How long until my package arrives?,shipping.txt
+What happens if my laptop breaks after two years?,warranty.txt
+Are you open on Christmas?,store_hours.txt
+How many points do I get per purchase?,loyalty_program.txt
+Can I send an item back if I changed my mind?,refund_policy.txt
+Is delivery free for large orders?,shipping.txt
+Does the guarantee cover accidental damage?,warranty.txt
+What time do you close on Saturdays?,store_hours.txt
+Can I use my reward points to pay for something?,loyalty_program.txt
