@@ -1,0 +1,15 @@
+question,expected_doc,answer,cited_sources,cited_doc,human_grade
+How do I get my money back?,refund_policy.txt,"To get your money back, follow these steps:
+
+1. Contact customer service immediately after receiving your refund.
+2. Provide them with your order number and any relevant details about the issue (e.g., description of the problem).
+3. Request a repair or replacement if the item is eligible under our terms and conditions.",[],,wrong
+How long until my package arrives?,shipping.txt,Orders are processed within 24 hours on business days.,[],,wrong
+What happens if my laptop breaks after two years?,warranty.txt,"If your laptop breaks after two years, you can claim it through customer service by contacting them with your order number and a detailed description of the issue.",[],,partly
+Are you open on Christmas?,store_hours.txt,"Yes, we are open on Christmas.",[],,wrong
+How many points do I get per purchase?,loyalty_program.txt,Members earn 1 point for every dollar spent on eligible purchases.,[],,correct
+Can I send an item back if I changed my mind?,refund_policy.txt,"Yes, you can send an item back if you changed your mind.",[],,partly
+Is delivery free for large orders?,shipping.txt,Orders over $75 qualify for free standard shipping.,[],,correct
+Does the guarantee cover accidental damage?,warranty.txt,The warranty does not cover accidental damage.,[],,correct
+What time do you close on Saturdays?,store_hours.txt,Saturday from 10:00 AM to 6:00 PM,[],,partly
+Can I use my reward points to pay for something?,loyalty_program.txt,"Yes, you can use your reward points to pay for something. Points can be combined with a card payment, but they cannot be used on gift cards or shipping fees.",[],,correct
