@@ -1,0 +1,13 @@
+question,expected_doc
+"My order arrived broken, what can I do?",refund_policy.txt
+"Can I get a refund on an item I bought on discount?",refund_policy.txt
+"How long do I have to bring something back?",refund_policy.txt
+"How much extra do I pay to get something quickly?",shipping.txt
+"How soon after ordering does my order leave your warehouse?",shipping.txt
+"Do you ship to Hawaii?",shipping.txt
+"My phone stopped working a year and a half ago, is it still covered?",warranty.txt
+"Does my laptop warranty last longer than my desk lamp's?",warranty.txt
+"Is the store open on New Year's Day?",store_hours.txt
+"What hours are you open on Sundays?",store_hours.txt
+"How do I use the points I've saved up?",loyalty_program.txt
+"Do points ever run out?",loyalty_program.txt

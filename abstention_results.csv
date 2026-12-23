@@ -1,0 +1,6 @@
+question,best_score,answer,refused
+Do you sell pizza?,0.2,"[3] Yes, we do sell pizza.",False
+What is your CEO's name?,0.085,[3],False
+Can I pay with bitcoin?,0.278,"[3] Orders over $75 qualify for free standard shipping. We currently deliver within the continental United States only, and you will receive a tracking number by email once your order ships.",False
+Do you offer a student discount?,0.295,"[3] Yes, we do not offer any discounts for students.",False
+What is the weather in Mumbai tomorrow?,0.155,[3],False

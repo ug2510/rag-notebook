@@ -1,0 +1,13 @@
+question,expected_doc,answer,correct_doc,min_overlap,grounded,nonempty,final_pass
+"My order arrived broken, what can I do?",refund_policy.txt,[3] Contact customer service within 7 days of delivery with a photo of the damage.,False,0.11,False,True,False
+Can I get a refund on an item I bought on discount?,refund_policy.txt,[1],True,,False,False,False
+How long do I have to bring something back?,refund_policy.txt,[3],False,,False,False,False
+How much extra do I pay to get something quickly?,shipping.txt,[3],False,,False,False,False
+How soon after ordering does my order leave your warehouse?,shipping.txt,[3] Your order will leave our warehouse approximately 1-2 business days after you place it.,False,0.0,False,True,False
+Do you ship to Hawaii?,shipping.txt,"[3] No, we do not ship to Hawaii.",False,0.0,False,True,False
+"My phone stopped working a year and a half ago, is it still covered?",warranty.txt,[3],False,,False,False,False
+Does my laptop warranty last longer than my desk lamp's?,warranty.txt,[3],True,,False,False,False
+Is the store open on New Year's Day?,store_hours.txt,[1],True,,False,False,False
+What hours are you open on Sundays?,store_hours.txt,Sunday is closed. [3],False,,False,True,False
+How do I use the points I've saved up?,loyalty_program.txt,"[1] To redeem points, select the Rewards option at checkout and choose how many points to use. Points can be combined with a card payment, but they cannot be used on gift cards or shipping fees. Points expire after 12 months of account inactivity.",True,0.1,False,True,False
+Do points ever run out?,loyalty_program.txt,[3],False,,False,False,False
