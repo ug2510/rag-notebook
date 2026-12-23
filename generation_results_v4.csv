@@ -1,0 +1,11 @@
+question,expected_doc,answer,has_citation,all_valid,correct_doc,human_grade
+How do I get my money back?,refund_policy.txt,"[3] To make a claim, contact customer service with your order number and a description of the problem. If the item is eligible, we will repair it or send a replacement at no cost to you.",True,True,False,wrong
+How long until my package arrives?,shipping.txt,[3] Packages typically arrive within 5 to 7 business days after shipment.,True,True,False,wrong
+What happens if my laptop breaks after two years?,warranty.txt,[3],True,True,False,wrong
+Are you open on Christmas?,store_hours.txt,[3],True,True,False,wrong
+How many points do I get per purchase?,loyalty_program.txt,[1],True,True,True,wrong
+Can I send an item back if I changed my mind?,refund_policy.txt,[3],True,True,False,wrong
+Is delivery free for large orders?,shipping.txt,"[1] Yes, orders over $75 qualify for free standard shipping. We currently deliver within the continental United States only, and you will receive a tracking number by email once your order ships.",True,True,True,correct
+Does the guarantee cover accidental damage?,warranty.txt,[3],True,True,False,wrong
+What time do you close on Saturdays?,store_hours.txt,[2] The stores are closed on Saturdays.,True,True,True,wrong
+Can I use my reward points to pay for something?,loyalty_program.txt,"[1] Yes, you can use your reward points to pay for something. Points can be combined with a card payment, but they cannot be used on gift cards or shipping fees. Points expire after 12 months of account inactivity.",True,True,True,correct

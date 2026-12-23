@@ -1,81 +1,111 @@
-# RAG Notebook: Retrieval, Generation, and Failure Analysis
+# RAG Notebook: Retrieval, Generation, and Evaluation
 
-A small retrieval-augmented generation (RAG) project built around a fictional store's policy documents. It finds the right policy paragraph for a customer question, then tries to write an answer from that paragraph using a small free language model. The main goal is to measure where each step works and where it fails.
+A small retrieval-augmented generation (RAG) project built around a fictional store's policy documents. It finds the right policy paragraph for a customer question, has a small free language model write a cited answer from it, and then checks whether that answer can be trusted. The goal is to measure where each step works and where it fails, not to build a production chatbot.
 
 ## Status
 
 | Part | Status |
 |---|---|
 | Retrieval (embeddings, vector search, Hit@K) | Done |
-| Generation with numbered sources (3 prompt versions) | Done, results recorded |
-| Citation check | Not built yet |
-| Grounding check | Not built yet |
-| Abstention (unanswerable questions) | Not built yet |
-| Harder test questions | Not built yet |
-
-The `main` branch contains the retrieval-only version. The `generation-step` branch adds the generation experiments and results.
+| Generation with numbered sources (4 prompt versions) | Done, results recorded |
+| Citation check (deterministic) | Done, tested on made-up answers |
+| Grounding check (word overlap) | Done, pilot on 10 answers |
+| Combined check (citation + grounding + correct document) | Done, pilot on 10 answers |
+| Abstention (unanswerable questions) | Not built |
+| NLI or embedding-based grounding | Not built |
+| Harder and new test questions | Not built |
 
 ## What it does
 
 1. Splits five store policy documents into 10 paragraph chunks.
 2. Converts each chunk into a 384-number vector with `all-MiniLM-L6-v2` (sentence-transformers).
+2. Converts each chunk into a 384-number vector with `all-MiniLM-L6-v2` (sentence-transformers).
 3. Converts each customer question into a vector the same way.
-4. Returns the top 3 most similar paragraphs using cosine similarity.
-5. Passes those paragraphs to `Qwen2.5-0.5B-Instruct` and asks for a cited answer.
+4. Returns the top 3 paragraphs by cosine similarity.
+5. Passes those paragraphs to `Qwen/Qwen2.5-0.5B-Instruct` and asks for a short answer with numbered citations.
+6. Checks each answer for citations, grounding, and whether it cites the expected document.
 
 ## Data
 
-- **`docs/`:** five short made-up store documents: refund policy, shipping, warranty, store hours, and loyalty program. Written for this project, so there are no copyright or privacy concerns.
-- **`test_questions.csv`:** 10 customer questions, each with the document that should answer it. The wording is deliberately different from the documents (for example, "money back" versus "refund").
-- **`generation_results_v3.csv`:** the 10 generated answers from prompt v3, with the cited source numbers and a hand-written `human_grade` column (correct, partly, wrong).
+- **`docs/`:** five short made-up store documents (refund policy, shipping, warranty, store hours, loyalty program). Written for this project, so there are no copyright or privacy concerns.
+- **`test_questions.csv`:** 10 customer questions, each with the document that should answer it. The wording is deliberately different from the documents, for example "money back" instead of "refund."
+- **`generation_results_v3.csv`:** answers from prompt v3, with citation fields and hand grades.
+- **`generation_results_v4.csv`:** answers from prompt v4, with citation fields, grounding fields, and hand grades.
+
+## Method
+
+**Retrieval.** Each paragraph and each question is embedded with the same model. Paragraphs are ranked by cosine similarity. Hit@K counts a question as correct if the expected document is in the top K.
+
+**Generation.** Four prompts were tried on the same retrieved paragraphs:
+
+- **v1:** strict instruction to reply "I don't know" unless the answer is in the sources.
+- **v2:** asked for citations only when a source covers the topic.
+- **v3:** asked for one or two complete sentences, with a citation example in the system prompt.
+- **v4:** same as v3, plus a worked example in the user message showing a cited answer.
+
+**Citation check (`check_citations`).** Deterministic. For each answer it checks:
+- Has citation: at least one `[n]` marker is present.
+- All valid: every marker points to a source that was actually given.
+- Correct doc: one of the cited sources comes from the expected document.
+
+It was tested on three made-up answers (a valid citation, an out-of-range citation, and no citation) and gave the expected result for each.
+
+**Grounding check (`grounding_check`).** Each sentence that has a citation is compared with the cited paragraph. Stop words are removed, simple stemming is applied, and the share of the sentence's words that appear in the cited text is computed. The answer's score is the lowest sentence score, and it passes at 0.6 or higher.
+
+**Combined check.** An answer passes only if it is non-empty, cites the expected document, and passes the grounding check.
 
 ## Results
 
 ### Retrieval
 
+### Retrieval
+
 | Metric | Score |
 |---|---|
-| Hit@3 | 10/10 (1.00) |
-| Hit@1 | 10/10 (1.00) |
-
-Every correct document was ranked first. The test set is small and the questions were written to match the documents, so these numbers are likely optimistic.
+| Hit@3 | 10/10 |
+| Hit@1 | 10/10 |
 
 ### Generation
 
-Three prompt versions were tried on the same retrieval results:
-
 | Prompt | What happened |
 |---|---|
-| v1: strict "reply exactly: I don't know" | Refused an answerable question ("I don't know") even though the refund paragraph covers it. |
-| v2: "only say you don't know if no source mentions the topic" | Returned only a citation marker: `[1]`, with no sentence. |
-| v3: one or two complete sentences, with a citation example | Fluent answers, but 0 of 10 contained a citation in `[n]` format. |
+| v1 | Refused an answerable question ("I don't know"). |
+| v2 | Returned only a citation marker, `[1]`, with no sentence. |
+| v3 | Fluent answers, but 0 of 10 had a citation. Hand grades: 4 correct, 3 partly, 3 wrong. |
+| v4 | 10 of 10 had a valid citation, but only 4 of 10 cited the expected document. Hand grades: 2 correct, 8 wrong. Five answers were only a marker such as `[3]`. |
 
-Hand-grading of the v3 answers, against the source paragraphs:
+The main finding: prompting for citations made the model cite more, but it grounded its answers less. Under v4 it cited the wrong document for most questions, and several answers were only a marker.
 
-| Grade | Count | Example |
+### Citation check
+
+- v3: 0/10 with a citation.
+- v4: 10/10 with a valid citation, 4/10 with the expected document.
+
+A valid citation is not the same as a correct answer. The v4 answer for "How do I get my money back?" cites the warranty paragraph correctly, but the content is not relevant to refunds.
+
+### Grounding and combined check (pilot, v4 answers)
+
+| | Human: correct | Human: not correct |
 |---|---|---|
-| Correct | 4 | "1 point for every dollar spent" |
-| Partly correct | 3 | Right direction, but missing a key condition (for example, the two-year electronics warranty) |
-| Wrong | 3 | Invented a refund process, gave the order-processing time instead of delivery time, said the store is open on Christmas |
+| Combined check passes | 1 | 1 |
+| Combined check fails | 1 | 7 |
 
-The wrong answers are the important finding. The model stated its answers confidently, and the Christmas answer contradicts the store hours paragraph. The refund answer invents steps that appear in no source.
+The combined check agrees with the hand grades on 8 of 10 answers.
 
-## What this shows
+- **Correctly rejected:** 7 of 8 wrong answers, including the empty answers and the money-back answer that cited the wrong document.
+- **False negative:** the reward-points answer, which is correct but was penalized because one generic sentence had low overlap with its source.
+- **False positive:** the Saturday answer, "The stores are closed on Saturdays." It cites the store hours paragraph and reuses its words, but it contradicts the stated hours of 10:00 AM to 6:00 PM. Word overlap cannot detect contradictions.
 
-- **Retrieval works.** The right document is found reliably, even when the question uses different words.
-- **Generation is unreliable with a 0.5B model.** It can refuse answerable questions, return only a marker, or write fluent answers that aren't supported by the sources.
-- **Prompt wording matters a lot,** but a better prompt didn't fix the grounding problem. That's why the citation and grounding checks are the next step.
+### Limitations of these results
 
-## Limitations
-
-- **Small model:** Qwen2.5-0.5B is very small. A larger model would probably follow citation instructions better, but would need more compute or an API key.
-- **Small test set:** 10 questions is too few for reliable percentages.
-- **One grader:** The grades were written by one person, with no second check and no agreement measurement.
-- **Citation regex is strict:** It only matches `[1]`, `[2]`, and `[3]`. Other citation styles would be counted as missing.
-- **Synthetic documents:** The policies are made up, so the results don't reflect any real company.
-- **Single run:** Greedy decoding (`do_sample=False`) gives one deterministic output per question, so variance across runs is not measured.
+- **The rules were tuned on the same 10 rows.** The threshold and the minimum-sentence rule were chosen after seeing these labels, so the 8/10 agreement is optimistic. Treat this as a pilot, not a validated result.
+- **One grader, and the first draft of the grades came from the assistant.** The labels were drafted by the assistant and accepted by the author. No second grader checked them, so agreement between graders is not measured.
+- **The correct-doc check uses the expected document from the test file.** A deployed system would not know the right document in advance. Only the overlap and citation-validity parts would carry over to production.
+- **Word overlap cannot detect contradictions or wrong-but-related claims.** The Saturday answer shows this. An NLI model is the likely fix, but it is not built yet.
 
 ## Setup
+
+Requires Python 3.10 or newer. The first run downloads about 1 GB for the language model and about 90 MB for the embedding model.
 
 Requires Python 3.10 or newer. The first run downloads about 1 GB for the language model and about 90 MB for the embedding model.
 
@@ -86,21 +116,22 @@ pip install sentence-transformers pandas jupyter ipykernel
 jupyter lab
 ```
 
-Open `rag.ipynb` and run the cells from top to bottom in the **RAG Notebook (.venv)** kernel. The retrieval cells must run before the generation cells.
-
-## Next steps
-
-1. Citation check: a deterministic check that every `[n]` points to a real source and to the expected document.
-2. Grounding check: compare each answer sentence with its cited source, using word overlap first, then embedding similarity or an NLI model, and calibrate against the hand grades.
-3. Abstention: add 5 unanswerable questions and check whether the system refuses them.
+Open `rag.ipynb`, select the **RAG Notebook (.venv)** kernel, and run the cells from top to bottom. The retrieval cells must run before the generation and check cells. The generation results are also saved to CSV, so the evaluation can be rerun from the files if the kernel restarts.
 
 ## Files
 
-- `rag.ipynb`: the full notebook (chunking, embeddings, search, Hit@K, generation)
+- `rag.ipynb`: the full notebook (chunking, embeddings, search, Hit@K, generation prompts, citation check, grounding check)
 - `docs/`: the five policy documents
 - `test_questions.csv`: the 10 test questions with expected documents
-- `generation_results_v3.csv`: generated answers and hand grades
+- `generation_results_v3.csv`: prompt v3 answers, citation fields, and grades
+- `generation_results_v4.csv`: prompt v4 answers, citation fields, grounding fields, and grades
 - `.gitignore`: excludes the virtual environment and Jupyter checkpoints
+
+## Next steps
+
+1. **Abstention:** add 5 unanswerable questions (for example, "Do you sell pizza?") and check whether the system refuses them.
+2. **Fresh evaluation:** write 10 to 15 new questions with hand grades, and test the combined rule on them. This checks whether the rule generalizes beyond the data it was tuned on.
+3. **NLI grounding:** add an entailment model (for example, `cross-encoder/nli-deberta-v3-base`) to catch contradictions like the Saturday case, and compare it with word overlap against the same labels.
 
 ## License
 
